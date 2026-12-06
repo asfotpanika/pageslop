@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inicio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400&family=Montserrat:wght@200;300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#fff; --fg:#000; --mute:#8a8a8a; --line:#d4d4d4; color-scheme:light; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#000; --fg:#fff; --mute:#7a7a7a; --line:#2b2b2b; color-scheme:dark; }
+  }
+  :root[data-theme="dark"] { --bg:#000; --fg:#fff; --mute:#7a7a7a; --line:#2b2b2b; color-scheme:dark; }
+
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; overflow:hidden; }
+  body {
+    background:var(--bg); color:var(--fg);
+    font-family:"Inter", system-ui, sans-serif; font-weight:300;
+    -webkit-font-smoothing:antialiased;
+    display:grid; grid-template-rows:auto 1fr auto;
+    padding:clamp(1.5rem, 3.5vw, 3rem);
+    transition:background .4s, color .4s;
+  }
+  a { color:inherit; text-decoration:none; }
+  :focus-visible { outline:2px solid var(--fg); outline-offset:4px; }
+  ::selection { background:var(--fg); color:var(--bg); }
+
+  /* Arriba */
+  .top { display:flex; justify-content:space-between; align-items:center; font-size:.9375rem; color:var(--mute); }
+  #date { text-transform:capitalize; }
+  #theme {
+    background:none; border:1px solid var(--line); color:var(--fg);
+    width:2.2rem; height:2.2rem; border-radius:50%; cursor:pointer;
+    display:grid; place-items:center; transition:background .2s, color .2s;
+  }
+  #theme:hover { background:var(--fg); color:var(--bg); }
+  #theme svg { width:1rem; height:1rem; }
+
+  /* Centro */
+  main { display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:0; }
+  #clock {
+    font-family:"Montserrat", sans-serif; font-weight:200;
+    font-size:clamp(5rem, 24vh, 20rem); line-height:.9; letter-spacing:-.06em;
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  #clock .sep { display:inline-block; transform:translateY(-.04em); animation:blink 2s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:.2; } }
+
+  #greet {
+    margin-top:clamp(1rem, 3vh, 2rem);
+    font-family:"Montserrat", sans-serif; font-weight:500;
+    font-size:clamp(1rem, 2.4vh, 1.5rem); letter-spacing:-.01em;
+  }
+
+  form { margin-top:clamp(2rem, 7vh, 4.5rem); width:min(34rem, 80vw); }
+  #q {
+    width:100%; background:none; border:0; border-bottom:1px solid var(--line);
+    color:var(--fg); font:inherit; font-size:1.125rem; font-weight:300;
+    padding:.8rem 0; text-align:center; outline:none; transition:border-color .25s;
+  }
+  #q::placeholder { color:var(--mute); }
+  #q:focus { border-color:var(--fg); }
+
+  /* Abajo */
+  .links { display:flex; justify-content:center; gap:clamp(1.25rem, 3.5vw, 3rem); flex-wrap:wrap; }
+  .links a {
+    font-family:"Montserrat", sans-serif; font-weight:500; font-size:.9375rem; letter-spacing:-.005em;
+    padding:.35rem 0; background:linear-gradient(var(--fg), var(--fg)) 0 100% / 0 1px no-repeat;
+    color:var(--mute); transition:color .2s, background-size .3s;
+  }
+  .links a:hover, .links a:focus-visible { color:var(--fg); background-size:100% 1px; }
+
+  /* Entrada: un solo movimiento al cargar */
+  #clock, #greet, form, .links, .top { opacity:0; animation:in .9s ease forwards; }
+  #greet { animation-delay:.1s; } form { animation-delay:.2s; } .links { animation-delay:.3s; } .top { animation-delay:.3s; }
+  @keyframes in { to { opacity:1; } }
+  @media (prefers-reduced-motion: reduce) {
+    #clock, #greet, form, .links, .top { animation:none; opacity:1; }
+    #clock .sep { animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <span id="date"></span>
+  <button id="theme" aria-label="Cambiar entre modo claro y oscuro" title="Cambiar tema">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+  </button>
+</div>
+
+<main>
+  <div id="clock" aria-live="off">00<span class="sep">:</span>00</div>
+  <p id="greet"></p>
+  <form id="search" autocomplete="off">
+    <input id="q" type="text" placeholder="Busca o escribe una dirección" aria-label="Buscar" spellcheck="false" autofocus>
+  </form>
+</main>
+
+<nav class="links" id="links" aria-label="Accesos directos"></nav>
+
+<script>
+  /* ——— Personaliza aquí ——— */
+  const NAME = "Joshua";
+  const LINKS = [
+    ["Gmail",   "https://mail.google.com"],
+    ["YouTube", "https://www.youtube.com"]
+  ];
+  const SEARCH = "https://www.google.com/search?q=";   // o https://duckduckgo.com/?q=
+  /* ————————————————————————— */
+
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
+
+  function tick() {
+    const d = new Date(), h = d.getHours();
+    $("clock").innerHTML = pad(h) + '<span class="sep">:</span>' + pad(d.getMinutes());
+    $("date").textContent = d.toLocaleDateString("es", { weekday:"long", day:"numeric", month:"long" });
+    const g = h < 6 ? "Buenas noches" : h < 13 ? "Buenos días" : h < 20 ? "Buenas tardes" : "Buenas noches";
+    $("greet").textContent = g + (NAME ? ", " + NAME : "");
+    document.title = pad(h) + ":" + pad(d.getMinutes());
+  }
+  tick(); setInterval(tick, 1000);
+
+  $("links").innerHTML = LINKS.map(([n, u]) => `<a href="${u}">${n}</a>`).join("");
+
+  $("search").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = $("q").value.trim();
+    if (!v) return;
+    const looksLikeUrl = /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(v);
+    location.href = looksLikeUrl ? (/^https?:\/\//i.test(v) ? v : "https://" + v) : SEARCH + encodeURIComponent(v);
+  });
+
+  /* Atajo: "/" enfoca la búsqueda */
+  addEventListener("keydown", e => {
+    if (e.key === "/" && document.activeElement !== $("q")) { e.preventDefault(); $("q").focus(); }
+  });
+
+  /* Tema */
+  const root = document.documentElement;
+  try { const t = localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch (_) {}
+  $("theme").addEventListener("click", () => {
+    const t = getComputedStyle(root).colorScheme === "dark" ? "light" : "dark";
+    root.dataset.theme = t;
+    try { localStorage.setItem("theme", t); } catch (_) {}
+  });
+</script>
+</body>
+</html>
